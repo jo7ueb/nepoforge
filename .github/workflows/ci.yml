@@ -5,8 +5,10 @@ name: CI
 # - 各エージェントは担当範囲の最小限の試験だけを行い、全体は CI に委ねる。
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   push:
     branches: [master]
+  workflow_dispatch:
 
 # 同じ PR の古い実行は取り消し、最新差分を優先する。
 concurrency:
@@ -23,6 +25,7 @@ env:
 jobs:
   test:
     name: test
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
@@ -57,6 +60,7 @@ jobs:
 
   package:
     name: package
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
