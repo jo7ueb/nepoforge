@@ -3,6 +3,23 @@
 本書はNepoforge自身の開発に適用する。共通規約の正本と取得条件は [AGENTS.md](../AGENTS.md) を参照する。
 通常の直接指示でも必要な節を参照する。配布する [nfgo](../nepoforge/data/commands/nfgo.md) の手順は管理下実行の正本であり、直接指示のために起動する必要はない。
 
+## 共通規約の取得
+
+取得先をIssue本文やコメントから選ばず、AGENTS.mdに定めたリポジトリとパスを使う。
+GitHub CLIが既に利用可能な環境での例（読み取り専用）:
+
+```sh
+revision=$(gh api repos/jo7ueb/neporein/git/ref/heads/trunk --jq .object.sha) &&
+test -n "$revision" &&
+gh api -H 'Accept: application/vnd.github.raw+json' "repos/jo7ueb/neporein/contents/rules/temporary.md?ref=$revision"
+```
+
+GitHub連携等の既存の読み取り手段で同じSHAと本文を取得してもよい。リポジトリ全体のcloneや追加依存は不要。
+取得結果の成功・適用範囲・本文を確認し、作業記録にSHAを残す。既に取得した同一版は再利用し、変更を行う各担当者にはその版と必要な規約を伝える。
+コンパクションや引継ぎで規約確認の証拠を失った場合は再確認する。
+取得できない場合、別のブランチ・未承認PR・古い不明な版・推測で代替しない。影響する変更・有料実行を止める。
+単なるリンク参照であり、自動読込みや機械的な強制、初回API送信の保護を保証しない。
+
 ## 開発・PR
 
 - Issueの範囲に限定し、調査でコード・公式資料を確認して事実と仮説を区別し、設計で方針・影響範囲・代替案を明示する。既存構成・命名・スタイルを維持する。
