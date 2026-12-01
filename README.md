@@ -91,7 +91,9 @@ nepoforge enable
 | 撤去 | `nepoforge disable` / `nepoforge uninstall` |
 | Issue 実行（停止中） | OpenCode 内で `/nfgo 18`（調査 → 設計 → 実装 → 検証 → PR） |
 
-プロファイル（economy / balanced / performance / local）はユーザー単位。プロジェクトの Data Policy は別軸で、未設定は confidential。
+### プロジェクトの Data Policy
+
+プロファイル（economy / balanced / performance / local）はユーザー単位。Data Policy は別軸で、未設定は confidential。
 
 | Data Policy | 学習利用 | 保持 |
 | --- | --- | --- |
@@ -111,9 +113,12 @@ nepoforge enable
 | [長期構想](docs/future-factory-engineering.md) | Loop / Graph Engineering、Self-Improving Factory |
 | [OpenCode 単体運用](docs/investigate/opencode-standalone-context.md) | 暫定設定・撤回・費用監査 |
 | [詳細操作手順（保留前の版）](https://github.com/jo7ueb/nepoforge/blob/23e3fbb38eb5cc913b053d640291c33132646c6f/README.md) | pipx/pip、更新、移行、モデル・Data Policy 設定、開発環境 |
-| [AGENTS.md](AGENTS.md) | 開発規約 |
+| [AGENTS.md](AGENTS.md) | 常時適用する安全原則・共通規約の取得・作業別参照先 |
+| [開発手順](docs/development.md) | 開発・PR・検証の固有手順 |
 
-現状の基準: master `23e3fbb`（2026-12-02 時点）。README 以外の文書・操作手順の同期は [#96](https://github.com/jo7ueb/nepoforge/issues/96) で管理する。
+作業開始時は AGENTS.md を読み、指定された Neporein の共通規約を確認する。固有手順は必要な節だけ参照する。
+
+現状の基準: master `fa6971a`（2026-12-02 時点）。README 以外の文書・操作手順の同期は [#96](https://github.com/jo7ueb/nepoforge/issues/96) で管理する。
 
 ## ライセンス
 
