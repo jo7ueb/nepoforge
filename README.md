@@ -4,25 +4,63 @@
 
 Cost-efficient multi-agent workflows for AI-assisted software engineering and research.
 
-Nepoforge は、個人・小規模チーム向けに、役割分担した AI エージェントによるソフトウェア開発・研究活動の実行基盤を提供します。品質を落とさずに、人間の介入と API 費用を減らすことを目標とします。
+Nepoforge は、人間の監督の下で AI エージェントが研究開発を継続的に遂行する **自律型研究開発工場 (Autonomous R&D Factory)** を目指すプロジェクトです。品質・安全性を維持しながら、成果物あたりの費用、時間、人間の介入を減らします。
 
-## 目的
+人間が目的・方向性・予算・作業範囲を決め、AI が調査・設計・実装・実験・検証・記録を担う構想です。現在は OpenCode を利用した単一 Issue の開発ワークフローを中心に、実行と制御の基盤を検証しています。複数プロジェクトの継続的な自律実行は将来の目標であり、実現済みではありません ([#37](https://github.com/jo7ueb/nepoforge/issues/37))。
 
-- 分析・実装・レビューなど役割ごとに異なるモデルを割り当て、成果物あたりのコストを最適化する。
-- Issue を起点にした一貫した開発ワークフロー(調査 → 設計 → 実装 → 独立レビュー → テスト → PR)を提供する。
-- Human-on-the-Loop: 人間は成果物を PR で承認する。無承認マージは行わない。
-
-## 非目標
-
-- 特定の研究室・組織・LLM プロバイダーへの依存。
-- 標準機能で実証されていない独自オーケストレーターの実装。
-- 無承認での自動マージ、無人実行の先行導入。
+> [!IMPORTANT]
+> **開発は一時保留中（2026-12-02）。現在地は Phase 2 — 評価・最適化。**
+>
+> 既知の不具合と費用制御の未達により、通常の `/nfgo` 運用は停止中です。当面は Nepoforge の完成より本来の研究開発を優先し、OpenCode への直接指示で進めます。暫定手順は [OpenCode 単体運用でのコンテキスト管理](docs/investigate/opencode-standalone-context.md) を参照してください。
+>
+> 下記の導入・利用手順は実装済み機能の資料であり、通常有料実行の再開許可ではありません。再開には [ROADMAP の安全ゲート](ROADMAP.md#再開ゲート人間が判断) と人間の承認が必要です。
 
 ## 現在の状況
 
-Phase 1 (MVP) 完了: 基本エージェント 5 職種 (#5)、モデルプロファイル (#6)、権限制御 (#10)、FastMetal プロバイダー設定 (#7)、導入・更新・アンインストール (#9)、`/nfgo` ワークフロー (#8)。設計と検証結果は [docs/design/0001](docs/design/0001-agents-profiles-permissions.md)、[docs/design/0002](docs/design/0002-provider-install-nfgo.md) を参照。
+評価基準: 2026-12-02、master [`23e3fbb`](https://github.com/jo7ueb/nepoforge/commit/23e3fbb38eb5cc913b053d640291c33132646c6f)。実装の有無と実運用での有効性を区別します。
 
-Phase 2 でユーザー単位のグローバル導入と `nepoforge` CLI (#47) を整備しました。設計は [docs/design/0003](docs/design/0003-package-cli.md) を参照。
+| 領域 | 到達点 | 残課題・根拠 |
+| --- | --- | --- |
+| Phase 0–1: 基盤・MVP | 完了。5 職種のエージェント、モデルプロファイル、権限、指定 Issue のワークフロー | #4–#10 |
+| Phase 2: 導入・管理 | CLI とユーザー単位の配布を実装 | #47、設定同期 #72/#73 |
+| タスク分解・モデル選択 | 早期並列委譲、TaskSpec、Model Resolver、Data Policy、strict plan/run を実装 | 分解品質・実運用効果は未達または未確認 (#49/#52、PR #78) |
+| 計測・起動前予算制御 | 予算予約、起動判定、事後費用・時間報告を実装 | 実行中の異常支出を起動前ゲートだけでは防げない (#12/#15、PR #82) |
+| 実行中の安全制御 | Python RuntimeGuard コアと事故 fixture は master に実装済み (PR #85) | OpenCode 監視 PoC は [Draft PR #87](https://github.com/jo7ueb/nepoforge/pull/87)（未マージ）。実行経路との統合・強制停止・残存損失上限は未達 (#12/#15/#61/#84/#86) |
+| 効率・暫定運用 | OpenCode 単体運用のコンテキスト削減手順を整備 (PR #91) | 効果未検証。軽量 Coordinator・制御往復削減も評価待ち (#79/#90/#92) |
+| Phase 3 以降 | 将来構想 | ワークフロー拡張、承認範囲内の継続実行、複数プロジェクトの自律運転 (#16–#21、#25–#28、#31–#37) |
+
+### 実証から得られた知見
+
+- [PR #78](https://github.com/jo7ueb/nepoforge/pull/78): 26 委譲・最大 4 並列を実現したが、承認後の実行は約 16 分 29 秒。目標の 3 分以内は未達であり、制御往復・コンテキスト消費・手戻りの削減が必要 ([#79](https://github.com/jo7ueb/nepoforge/issues/79))。
+- [PR #82](https://github.com/jo7ueb/nepoforge/pull/82): 単一タスクが予約 1.3911 円に対して推定 148.7266 円を消費（約 106.9 倍、請求実額ではない）。同系統の edit 失敗を 139 回繰り返した。起動前の予算予約は実支出上限を保証しない。
+- [PR #85](https://github.com/jo7ueb/nepoforge/pull/85): RuntimeGuard のコアを追加し事故データによる無課金検証を実施。OpenCode の全送信を遮断する仕組みではなく、直接指示などの起動経路も含めた制御が必要 ([#86](https://github.com/jo7ueb/nepoforge/issues/86))。
+
+### 再開地点
+
+Nepoforge の開発を再開する場合は、実行中監視・異常検出・予算停止の統合（#12/#15/#61、PR #87）と強制可能範囲の確認（#84/#86）を起点に、[ROADMAP](ROADMAP.md) の再開条件・最新の Issue/PR を照合します。#49 の分解品質、#72/#73/#81 の設定・送信前の適格性確認も既存の再開ゲートに従います。3 分目標や完全自律化を本来の研究開発を続ける前提にはしません。
+
+ドキュメント全体の現状同期は [#96](https://github.com/jo7ueb/nepoforge/issues/96) で管理します。ROADMAP と詳細設計には未同期の記述があります。
+
+## 設計原則
+
+| 原則 | 意味 |
+| --- | --- |
+| Human-on-the-Loop | 人間が目的・制約・承認点を決める。無承認マージ・公開は行わない |
+| Delegation-first | 独立作業を早期に分解・委譲し、依存・競合・予算を守って並列実行する |
+| Leaf-first efficiency | 末端の作業には品質要件を満たす軽量モデルを優先する |
+| Lightweight Coordinator / On-demand Intelligence | 統括と専門的推論を分け、難しい判断に必要な知能だけを委譲する |
+| Deterministic Control / Fail closed | 機械的に判定可能な依存・権限・予算・停止条件はプログラムで制御する。不明時は停止し、強制不能な範囲を明示する |
+| Portability / Build vs. Reuse | OpenCode は現在の実行基盤であって必須要件ではない。既存 OSS の再利用と独自実装を目的への貢献で比較する ([#88](https://github.com/jo7ueb/nepoforge/issues/88)) |
+| Self-Improving Factory | 実行記録・失敗・評価結果から研究開発基盤自体を継続的に改善する（長期構想） |
+
+詳細は [基本アーキテクチャ](docs/architecture.md) と [長期技術構想](docs/future-factory-engineering.md) を参照してください。これらは設計上の目標を含み、すべてが強制・実証済みであることを意味しません。
+
+## 非目標
+
+- 特定の研究室・組織・LLM プロバイダー・実行エンジンへの固定的な依存。
+- 既存の手段で解決できる問題の不必要な再実装、必要性を実証していない独自オーケストレーターの先行導入。
+- 無承認での自動マージ、承認外の作業・有料実行、安全性未検証の無人実行。
+- 既存の仕事管理・知識管理・成果物管理基盤の置き換え。
 
 ## インストール (ユーザー単位・一度だけ)
 
@@ -107,7 +145,9 @@ nepoforge uninstall       # 管理対象のみ撤去 (--projects でプロジェ
 
 Phase 1 の `nf_workbench.py` によるリポジトリ単位導入からの移行手順は [docs/design/0003 §8](docs/design/0003-package-cli.md) を参照 (`nepoforge status` が旧マニフェストを検出した場合は案内します)。
 
-## 使い方: `/nfgo` で Issue から PR まで
+## 使い方: `/nfgo` で Issue から PR まで（通常運用停止中）
+
+**以下は実装済みコマンドの仕様・開発用参考資料です。通常運用の再開を推奨するものではありません。**
 
 `nepoforge init` 済みの環境なら、任意のリポジトリの OpenCode セッションで:
 
@@ -168,9 +208,11 @@ nepoforge profile derive          # 派生定義 (agents/nf-<role>-<slug>.md) �
 
 | 文書 | 内容 |
 | --- | --- |
-| [ROADMAP.md](ROADMAP.md) | Phase 0〜4 の方針、出口条件、Issue 参照 |
+| [ROADMAP.md](ROADMAP.md) | Phase 0〜4 の方針、出口条件、運用再開ゲート（#96 で同期予定） |
 | [docs/architecture.md](docs/architecture.md) | 基本アーキテクチャ、責務分離、信頼境界、承認点 |
 | [AGENTS.md](AGENTS.md) | AI エージェント(と開発者)のための開発規約 |
+| [OpenCode 単体運用の手順](docs/investigate/opencode-standalone-context.md) | 暫定設定・撤回・監査方法（実機効果未検証） |
+| [長期技術構想](docs/future-factory-engineering.md) | Loop / Graph Engineering、Self-Improving Factory（未着手） |
 
 ## リポジトリ構成
 
