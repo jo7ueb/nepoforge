@@ -10,7 +10,8 @@
 
 ## 共通規約
 
-作業開始時に [Neporeinの共通暫定開発規約](https://github.com/jo7ueb/neporein/blob/trunk/rules/temporary.md) の本文・適用範囲を確認する。
+本リポジトリの開発・整備活動には [Neporeinの共通暫定開発規約](https://github.com/jo7ueb/neporein/blob/trunk/rules/temporary.md) を適用する。利用先には自動適用しない。
+作業開始時に規約本文を確認する。
 `trunk` のコミットSHAを確認し、そのSHAを指定して規約本文を取得する。同一作業では版を記録・再利用する（[取得手順](docs/development.md#共通規約の取得)）。
 未取得・適用未承認・版不明・規約の矛盾時は影響する変更操作・有料実行を停止して報告する。
 委譲時は同じ版と関連条項への参照を渡し、安全・承認に必要な情報を省略しない。
